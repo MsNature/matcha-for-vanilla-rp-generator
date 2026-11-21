@@ -36,6 +36,10 @@ enum TopError {
         source: std::io::Error,
     },
 
+    UnableToDownloadMatcha {
+        source: reqwest::Error,
+    },
+
     UnableToUnzipMatcha {
         source: zip::result::ZipError,
     },
@@ -49,6 +53,7 @@ enum TopError {
     },
 }
 
+mod internet;
 mod toml;
 
 fn main() -> Result<(), TopError> {
@@ -65,8 +70,11 @@ fn main() -> Result<(), TopError> {
 
     let _matcha = matcha_path
         .map(std::fs::File::open)
-        .unwrap_or_else(|| todo!("Dowloading latest matcha from modrinth.com"))
-        .context(UnableToOpenMatchaSnafu)?
+        .map(|file| file.context(UnableToOpenMatchaSnafu))
+        .unwrap_or_else(|| {
+            internet::download_matcha(toml.metadata.version.as_deref())
+                .context(UnableToDownloadMatchaSnafu)
+        })?
         .pipe(zip::ZipArchive::new)
         .context(UnableToUnzipMatchaSnafu)?;
 
