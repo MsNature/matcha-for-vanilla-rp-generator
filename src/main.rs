@@ -62,7 +62,5 @@ fn main() -> Result<(), TopError> {
         .pipe(zip::ZipArchive::new)
         .context(UnableToUnzipMatchaSnafu)?;
 
-    println!("\n{toml:#?}\n\n{matcha:#?}\n");
-
     Ok(())
 }
