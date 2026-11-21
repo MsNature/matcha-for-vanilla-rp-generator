@@ -39,6 +39,14 @@ enum TopError {
     UnableToUnzipMatcha {
         source: zip::result::ZipError,
     },
+
+    UnableToOpenCurrentDir {
+        source: std::io::Error,
+    },
+
+    UnableToCreateFile {
+        source: std::io::Error,
+    },
 }
 
 mod toml;
@@ -55,12 +63,27 @@ fn main() -> Result<(), TopError> {
             .as_str(),
     )?;
 
-    let matcha = matcha_path
+    let _matcha = matcha_path
         .map(std::fs::File::open)
         .unwrap_or_else(|| todo!("Dowloading latest matcha from modrinth.com"))
         .context(UnableToOpenMatchaSnafu)?
         .pipe(zip::ZipArchive::new)
         .context(UnableToUnzipMatchaSnafu)?;
+
+    let mut _vanilla =
+        std::env::current_dir()
+            .context(UnableToOpenCurrentDirSnafu)?
+            .tap_mut(|current_dir| {
+                current_dir.push(toml.metadata.name.unwrap_or_else(
+                    || match toml.metadata.version {
+                        Some(version) => format!("{NAME} {version}.zip"),
+                        None => format!("{NAME}.zip"),
+                    },
+                ))
+            })
+            .pipe(std::fs::File::create)
+            .context(UnableToCreateFileSnafu)?
+            .pipe(zip::ZipWriter::new_stream);
 
     Ok(())
 }
