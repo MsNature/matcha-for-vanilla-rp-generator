@@ -3,5 +3,5 @@ name = "Empty Reourcepack"
 version = "1.0.0"
 klei_lang_items = "remove"
 
-[change]
+[changes]
 "*" = "remove"
