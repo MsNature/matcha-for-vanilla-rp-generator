@@ -16,9 +16,6 @@ pub struct Metadata {
     pub version: Option<String>,
     pub game_version: Option<String>,
     pub version_type: Option<internet::VersionType>,
-
-    #[serde(default = "Overwrite::keep")]
-    pub klei_lang_items: Overwrite,
 }
 
 impl Default for Metadata {
@@ -28,7 +25,6 @@ impl Default for Metadata {
             version: None,
             game_version: None,
             version_type: None,
-            klei_lang_items: Overwrite::Keep,
         }
     }
 }
@@ -46,12 +42,6 @@ pub enum Overwrite<T = !> {
 
     #[serde(untagged)]
     Other(T),
-}
-
-impl Overwrite {
-    const fn keep() -> Self {
-        Self::Keep
-    }
 }
 
 #[derive(Default, Debug, serde::Deserialize)]
