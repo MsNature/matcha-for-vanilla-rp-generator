@@ -1,4 +1,6 @@
-use std::io::Read;
+use std::io::Write;
+
+use snafu::ResultExt;
 
 const URL: &str = "https://api.modrinth.com/v2/project/matcha-flavoured/version";
 
@@ -10,12 +12,14 @@ const USER_AGENT: &str = concat!(
     " (msnature870@gmail.com)"
 );
 
+const TIMEOUT: std::time::Duration = std::time::Duration::from_mins(1);
+
 #[derive(Debug, serde::Deserialize)]
 struct Version {
     version_number: Option<String>,
     game_versions: Vec<String>,
     version_type: Option<VersionType>,
-    id: String,
+    files: Vec<FileUrl>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
@@ -24,6 +28,12 @@ pub enum VersionType {
     Release,
     Beta,
     Alpha,
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct FileUrl {
+    url: String,
+    primary: bool,
 }
 
 #[derive(Debug, snafu::Snafu)]
@@ -39,6 +49,14 @@ pub enum DownloadError {
         version_type: Option<VersionType>,
         game_version: Option<String>,
     },
+
+    CouldNotCreateTempZipFile {
+        source: std::io::Error,
+    },
+
+    CouldNotWriteToTempZipFile {
+        source: std::io::Error,
+    },
 }
 
 // may change the type later and refactor main a bit with some enum shananagains
@@ -53,7 +71,7 @@ pub fn download_matcha(
 
     let versions: Vec<Version> = client
         .get(format!("{URL}?loaders=[\"minecraft\", \"datapack\"]"))
-        .timeout(std::time::Duration::from_mins(1))
+        .timeout(TIMEOUT)
         .send()?
         .json()?;
 
@@ -90,7 +108,40 @@ pub fn download_matcha(
         }
     };
 
-    println!("{selected_version:#?}");
+    let file_url = 'a: {
+        let mut files = selected_version.files.into_iter();
 
-    todo!()
+        let first_file = files.next().expect("The file list *can not* be empty");
+
+        if first_file.primary {
+            break 'a first_file.url;
+        }
+
+        files
+            .find(|file| file.primary)
+            .map(|file| file.url)
+            .unwrap_or(first_file.url)
+    };
+
+    let mut file_data = std::io::Read::bytes(client.get(file_url).timeout(TIMEOUT).send()?);
+
+    let mut file = tempfile::tempfile().context(CouldNotCreateTempZipFileSnafu)?;
+
+    const CHUNK_SIZE: usize = 64;
+
+    loop {
+        let remaining = (&mut file_data)
+            .take(CHUNK_SIZE)
+            .collect::<Result<Vec<u8>, _>>()
+            .context(CouldNotWriteToTempZipFileSnafu)?;
+
+        file.write_all(&remaining)
+            .context(CouldNotWriteToTempZipFileSnafu)?;
+
+        if remaining.len() < CHUNK_SIZE {
+            break;
+        }
+    }
+
+    Ok(file)
 }
