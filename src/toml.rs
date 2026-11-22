@@ -1,3 +1,4 @@
+use crate::internet;
 use std::collections::HashMap;
 
 #[derive(Debug, serde::Deserialize)]
@@ -13,6 +14,8 @@ pub struct Toml {
 pub struct Metadata {
     pub name: Option<String>,
     pub version: Option<String>,
+    pub game_version: Option<String>,
+    pub version_type: Option<internet::VersionType>,
 
     #[serde(default = "Overwrite::keep")]
     pub klei_lang_items: Overwrite,
@@ -23,6 +26,8 @@ impl Default for Metadata {
         Metadata {
             name: None,
             version: None,
+            game_version: None,
+            version_type: None,
             klei_lang_items: Overwrite::Keep,
         }
     }

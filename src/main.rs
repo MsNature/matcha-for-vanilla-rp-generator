@@ -37,7 +37,7 @@ enum TopError {
     },
 
     UnableToDownloadMatcha {
-        source: reqwest::Error,
+        source: internet::DownloadError,
     },
 
     UnableToUnzipMatcha {
@@ -72,8 +72,12 @@ fn main() -> Result<(), TopError> {
         .map(std::fs::File::open)
         .map(|file| file.context(UnableToOpenMatchaSnafu))
         .unwrap_or_else(|| {
-            internet::download_matcha(toml.metadata.version.as_deref())
-                .context(UnableToDownloadMatchaSnafu)
+            internet::download_matcha(
+                toml.metadata.version.as_deref(),
+                toml.metadata.version_type,
+                toml.metadata.game_version.as_deref(),
+            )
+            .context(UnableToDownloadMatchaSnafu)
         })?
         .pipe(zip::ZipArchive::new)
         .context(UnableToUnzipMatchaSnafu)?;

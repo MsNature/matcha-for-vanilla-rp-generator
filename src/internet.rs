@@ -18,16 +18,35 @@ struct Version {
     id: String,
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
-enum VersionType {
+pub enum VersionType {
     Release,
     Beta,
     Alpha,
 }
 
+#[derive(Debug, snafu::Snafu)]
+pub enum DownloadError {
+    #[snafu(context(false))]
+    Reqwest {
+        #[snafu(source(from(exact)))]
+        source: reqwest::Error,
+    },
+
+    MalformedVersionRequest {
+        requested_version: Option<&str>,
+        version_type: Option<VersionType>,
+        game_version: Option<&str>,
+    },
+}
+
 // may change the type later and refactor main a bit with some enum shananagains
-pub fn download_matcha(requested_version: Option<&str>) -> Result<std::fs::File, reqwest::Error> {
+pub fn download_matcha(
+    requested_version: Option<&str>,
+    version_type: Option<VersionType>,
+    game_version: Option<&str>,
+) -> Result<std::fs::File, DownloadError> {
     let client = reqwest::blocking::ClientBuilder::new()
         .user_agent(format!("{USER_AGENT}/loaders=[\"minecraft\"]"))
         .build()?;
@@ -38,7 +57,40 @@ pub fn download_matcha(requested_version: Option<&str>) -> Result<std::fs::File,
         .send()?
         .json()?;
 
-    println!("{versions:#?}");
+    // this is NOT perfect
+    // but most of the time you will just want the latest version :p
+    let selected_version = match versions.into_iter().find(|version| {
+        version
+            .version_number
+            .as_deref()
+            .is_some_and(|s| !(s.contains("+dp") || s.contains("+mod")))
+            && requested_version.is_none_or(|requested_version| {
+                version
+                    .version_number
+                    .as_deref()
+                    .is_some_and(|s| s.contains(requested_version))
+            })
+            && (version_type.is_none() || version_type == version.version_type)
+            && game_version.is_none_or(|game_version| {
+                version
+                    .game_versions
+                    .iter()
+                    .map(std::ops::Deref::deref)
+                    .find(|v| v == &game_version)
+                    .is_some()
+            })
+    }) {
+        Some(selected_version) => selected_version,
+        None => {
+            return Err(DownloadError::MalformedVersionRequest {
+                requested_version,
+                game_version,
+                version_type,
+            });
+        }
+    };
+
+    println!("{selected_version:#?}");
 
     todo!()
 }
