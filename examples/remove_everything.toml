@@ -1,6 +1,5 @@
 [metadata]
 name = "Empty Reourcepack"
-klei_lang_items = "remove"
 
 [changes]
 "*" = "remove"
