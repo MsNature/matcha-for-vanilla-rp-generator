@@ -35,9 +35,9 @@ pub enum DownloadError {
     },
 
     MalformedVersionRequest {
-        requested_version: Option<&str>,
+        requested_version: Option<String>,
         version_type: Option<VersionType>,
-        game_version: Option<&str>,
+        game_version: Option<String>,
     },
 }
 
@@ -48,11 +48,11 @@ pub fn download_matcha(
     game_version: Option<&str>,
 ) -> Result<std::fs::File, DownloadError> {
     let client = reqwest::blocking::ClientBuilder::new()
-        .user_agent(format!("{USER_AGENT}/loaders=[\"minecraft\"]"))
+        .user_agent(USER_AGENT)
         .build()?;
 
     let versions: Vec<Version> = client
-        .get(URL)
+        .get(format!("{URL}?loaders=[\"minecraft\", \"datapack\"]"))
         .timeout(std::time::Duration::from_mins(1))
         .send()?
         .json()?;
@@ -63,7 +63,7 @@ pub fn download_matcha(
         version
             .version_number
             .as_deref()
-            .is_some_and(|s| !(s.contains("+dp") || s.contains("+mod")))
+            .is_some_and(|s| !s.contains("+dp"))
             && requested_version.is_none_or(|requested_version| {
                 version
                     .version_number
@@ -83,8 +83,8 @@ pub fn download_matcha(
         Some(selected_version) => selected_version,
         None => {
             return Err(DownloadError::MalformedVersionRequest {
-                requested_version,
-                game_version,
+                requested_version: requested_version.map(String::from),
+                game_version: game_version.map(String::from),
                 version_type,
             });
         }
