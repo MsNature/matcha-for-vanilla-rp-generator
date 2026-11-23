@@ -1,6 +1,6 @@
 use clap::Parser;
 use snafu::ResultExt;
-use std::path::PathBuf;
+use std::{io::Read, path::PathBuf};
 use tap::prelude::*;
 
 const NAME: &str = "Matcha for Vanilla RP";
@@ -51,6 +51,18 @@ enum TopError {
     UnableToCreateFile {
         source: std::io::Error,
     },
+
+    UnableToFindZipMatchaFile {
+        source: zip::result::ZipError,
+    },
+
+    UnableToReadZipMatchaFile {
+        source: std::io::Error,
+    },
+
+    UnableToWriteZippedFile {
+        source: zip::result::ZipError,
+    },
 }
 
 mod internet;
@@ -68,7 +80,7 @@ fn main() -> Result<(), TopError> {
             .as_str(),
     )?;
 
-    let _matcha = matcha_path
+    let mut matcha = matcha_path
         .map(std::fs::File::open)
         .map(|file| file.context(UnableToOpenMatchaSnafu))
         .unwrap_or_else(|| {
@@ -79,23 +91,56 @@ fn main() -> Result<(), TopError> {
             )
             .context(UnableToDownloadMatchaSnafu)
         })?
+        .pipe(std::sync::Arc::new)
         .pipe(zip::ZipArchive::new)
         .context(UnableToUnzipMatchaSnafu)?;
 
-    let mut _vanilla =
+    let mut vanilla =
         std::env::current_dir()
             .context(UnableToOpenCurrentDirSnafu)?
             .tap_mut(|current_dir| {
                 current_dir.push(toml.metadata.name.unwrap_or_else(
                     || match toml.metadata.version {
-                        Some(version) => format!("{NAME} {version}.zip"),
-                        None => format!("{NAME}.zip"),
+                        Some(version) => format!("{NAME} {version}"),
+                        None => format!("{NAME}"),
                     },
                 ))
             })
+            .tap_mut(|current_file| _ = current_file.set_extension("zip"))
+            .tap(|file| println!("{file:?}"))
             .pipe(std::fs::File::create)
             .context(UnableToCreateFileSnafu)?
             .pipe(zip::ZipWriter::new_stream);
 
+    for file_name in matcha.clone().file_names().filter_map(Result::ok) {
+        let file_path = &*file_name;
+
+        if !file_path.ends_with('/') && skip_file(file_path, &toml.changes) {
+            continue;
+        }
+
+        let mut file = matcha
+            .by_name(file_path)
+            .context(UnableToFindZipMatchaFileSnafu)?;
+
+        let data = {
+            let mut data = Vec::new();
+            file.read_to_end(&mut data)
+                .context(UnableToReadZipMatchaFileSnafu)?;
+            data
+        };
+
+        let prepared_file = zip::PreparedZipFile::from_data(file_path, file.options(), &data)
+            .context(UnableToWriteZippedFileSnafu)?;
+
+        vanilla
+            .add_prepared_file(prepared_file)
+            .context(UnableToWriteZippedFileSnafu)?;
+    }
+
     Ok(())
+}
+
+fn skip_file(file: &str, toml: &toml::Changes) -> bool {
+    todo!()
 }
