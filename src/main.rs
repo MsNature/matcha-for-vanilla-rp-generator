@@ -10,7 +10,10 @@ const NAME: &str = "Matcha for Vanilla RP";
 #[command(version)]
 #[command(about = "A short CLI to generate a vanilla-friendly resource pack out of the matcha one <3", long_about = None)]
 struct Cli {
+    #[arg(long, short_alias = 'c', alias = "config")]
     toml: Option<PathBuf>,
+
+    #[arg(long, short_alias = 's', alias = "source")]
     matcha: Option<PathBuf>,
 }
 
