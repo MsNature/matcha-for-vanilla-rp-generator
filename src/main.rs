@@ -10,7 +10,7 @@ const NAME: &str = "Matcha for Vanilla RP";
 #[command(version)]
 #[command(about = "A short CLI to generate a vanilla-friendly resource pack out of the matcha one <3", long_about = None)]
 struct Cli {
-    toml: PathBuf,
+    toml: Option<PathBuf>,
     matcha: Option<PathBuf>,
 }
 
@@ -67,11 +67,16 @@ fn main() -> Result<(), TopError> {
         matcha: matcha_path,
     } = Cli::try_parse()?;
 
-    let toml: toml::Toml = ::toml::from_str(
-        std::fs::read_to_string(toml_path)
-            .context(UnableToOpenTomlSnafu)?
-            .as_str(),
-    )?;
+    let toml: toml::Toml = toml_path
+        .map(|toml_path| -> Result<_, TopError> {
+            ::toml::from_str(
+                std::fs::read_to_string(toml_path)
+                    .context(UnableToOpenTomlSnafu)?
+                    .as_str(),
+            )
+            .map_err(Into::into)
+        })
+        .unwrap_or_else(|| Ok(toml::Toml::default()))?;
 
     let matcha = matcha_path
         .map(std::fs::File::open)

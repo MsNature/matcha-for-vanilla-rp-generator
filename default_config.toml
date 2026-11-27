@@ -10,8 +10,8 @@ cow_spawn_egg = "keep"
 sheep_spawn_egg = "keep"
 
 # Food
-"food_.*" = "remove"
-"expirience_bar_.*" = "remove"
+"food_.*".texture = "remove"
+"expirience_bar_.*".texture = "remove"
 
 # Ores
 
