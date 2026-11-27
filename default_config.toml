@@ -1,7 +1,7 @@
 
 # Simple Changes
 [changes]
-kleispack.language = "remove"
+kleispack.language.".*" = "remove"
 
 # Spawn Eggs
 ".*spawn_egg" = "remove"
