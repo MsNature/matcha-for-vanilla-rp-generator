@@ -18,7 +18,7 @@ Cargo.lock
 rustc-ice-*.txt
 
 # To not include any .zip files accidentally
-examples/*.zip
+*.zip
 
 # RustRover
 #  JetBrains specific template is maintained in a separate JetBrains.gitignore that can

@@ -1,0 +1,4 @@
+[changes]
+".*spawn_egg" = "remove"
+"frog_spawn_egg" = "keep"
+"tadpole_spawn_egg" = "keep"

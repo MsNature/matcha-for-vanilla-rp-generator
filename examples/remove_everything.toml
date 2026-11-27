@@ -2,4 +2,4 @@
 name = "Empty Reourcepack"
 
 [changes]
-"*" = "remove"
+".*" = "remove"

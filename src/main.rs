@@ -1,6 +1,6 @@
 use clap::Parser;
 use snafu::ResultExt;
-use std::{io::Read, path::PathBuf};
+use std::path::PathBuf;
 use tap::prelude::*;
 
 const NAME: &str = "Matcha for Vanilla RP";
@@ -52,21 +52,14 @@ enum TopError {
         source: std::io::Error,
     },
 
-    UnableToFindZipMatchaFile {
-        source: zip::result::ZipError,
-    },
-
-    UnableToReadZipMatchaFile {
-        source: std::io::Error,
-    },
-
-    UnableToWriteZippedFile {
-        source: zip::result::ZipError,
+    TransferError {
+        source: transfer::TransferError,
     },
 }
 
 mod internet;
 mod toml;
+mod transfer;
 
 fn main() -> Result<(), TopError> {
     let Cli {
@@ -80,7 +73,7 @@ fn main() -> Result<(), TopError> {
             .as_str(),
     )?;
 
-    let mut matcha = matcha_path
+    let matcha = matcha_path
         .map(std::fs::File::open)
         .map(|file| file.context(UnableToOpenMatchaSnafu))
         .unwrap_or_else(|| {
@@ -95,7 +88,7 @@ fn main() -> Result<(), TopError> {
         .pipe(zip::ZipArchive::new)
         .context(UnableToUnzipMatchaSnafu)?;
 
-    let mut vanilla =
+    let vanilla =
         std::env::current_dir()
             .context(UnableToOpenCurrentDirSnafu)?
             .tap_mut(|current_dir| {
@@ -112,35 +105,5 @@ fn main() -> Result<(), TopError> {
             .context(UnableToCreateFileSnafu)?
             .pipe(zip::ZipWriter::new_stream);
 
-    for file_name in matcha.clone().file_names().filter_map(Result::ok) {
-        let file_path = &*file_name;
-
-        if !file_path.ends_with('/') && skip_file(file_path, &toml.changes) {
-            continue;
-        }
-
-        let mut file = matcha
-            .by_name(file_path)
-            .context(UnableToFindZipMatchaFileSnafu)?;
-
-        let data = {
-            let mut data = Vec::new();
-            file.read_to_end(&mut data)
-                .context(UnableToReadZipMatchaFileSnafu)?;
-            data
-        };
-
-        let prepared_file = zip::PreparedZipFile::from_data(file_path, file.options(), &data)
-            .context(UnableToWriteZippedFileSnafu)?;
-
-        vanilla
-            .add_prepared_file(prepared_file)
-            .context(UnableToWriteZippedFileSnafu)?;
-    }
-
-    Ok(())
-}
-
-fn skip_file(file: &str, toml: &toml::Changes) -> bool {
-    todo!()
+    transfer::main(toml.changes, matcha, vanilla).context(TransferSnafu)
 }
