@@ -11,7 +11,7 @@ sheep_spawn_egg = "keep"
 
 # Food
 "food_.*".texture = "remove"
-"expirience_bar_.*".texture = "remove"
+"experience_bar_.*".texture = "remove"
 
 # Ores
 
@@ -21,6 +21,7 @@ target = "remove"
 # Miscelanious Items
 cookie = "remove"
 fermented_spider_eye = "remove"
+glistering_melon_slice = "remove"
 resin_brick = "remove"
 
 # Complex Changes
