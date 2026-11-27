@@ -91,16 +91,16 @@ fn handle_normal_file<'a>(
         }) => {
             if file_path.ends_with(".json") {
                 return match json_file {
-                    Keep => write_file(None),
-                    Remove => Ok(()),
+                    None | Some(Keep) => write_file(None),
+                    Some(Remove) => Ok(()),
                 };
             }
 
             if file_path.contains("/texture/") {
                 return match texture {
-                    Keep => write_file(None),
-                    Other(texture) => write_file(Some(texture.get_texture_file_path())),
-                    Remove => Ok(()),
+                    None | Some(Keep) => write_file(None),
+                    Some(Other(texture)) => write_file(Some(texture.get_texture_file_path())),
+                    Some(Remove) => Ok(()),
                 };
             }
 
@@ -176,28 +176,32 @@ impl SelectChanges {
                 .matches(pattern)
                 .iter()
                 .map(|id| &self.changes[id])
-                .fold(SelectChange::REMOVE_ALL, KeepFrom::keep_from),
+                .fold(SelectChange::DO_NOTHING, KeepFrom::keep_from),
         )
     }
 }
 
 struct SelectChange<'a> {
-    language: Overwrite<&'a toml::Language>,
-    texture: Overwrite<&'a toml::Texture>,
-    json_file: Overwrite,
+    language: Option<Overwrite<&'a toml::Language>>,
+    texture: Option<Overwrite<&'a toml::Texture>>,
+    json_file: Option<Overwrite>,
 }
 
 impl<'a> SelectChange<'a> {
-    const REMOVE_ALL: Self = Self {
-        language: Overwrite::Remove,
-        texture: Overwrite::Remove,
-        json_file: Overwrite::Remove,
+    const DO_NOTHING: Self = Self {
+        language: None,
+        texture: None,
+        json_file: None,
     };
 
     fn keep_from(self, raw_select_change: &'a RawSelectChange) -> Self {
         Self {
-            language: self.language.keep_from(raw_select_change.language.as_ref()),
-            texture: self.texture.keep_from(raw_select_change.texture.as_ref()),
+            language: self
+                .language
+                .keep_from(raw_select_change.language.as_ref().map(Overwrite::as_ref)),
+            texture: self
+                .texture
+                .keep_from(raw_select_change.texture.as_ref().map(Overwrite::as_ref)),
             json_file: self.json_file.keep_from(raw_select_change.json_file),
         }
     }
@@ -206,8 +210,8 @@ impl<'a> SelectChange<'a> {
 impl<'a> From<&'a RawSelectChange> for SelectChange<'a> {
     fn from(raw_select_change: &'a RawSelectChange) -> Self {
         Self {
-            language: raw_select_change.language.as_ref(),
-            texture: raw_select_change.texture.as_ref(),
+            language: raw_select_change.language.as_ref().map(Overwrite::as_ref),
+            texture: raw_select_change.texture.as_ref().map(Overwrite::as_ref),
             json_file: raw_select_change.json_file,
         }
     }

@@ -61,8 +61,37 @@ impl<T> Overwrite<T> {
     }
 }
 
-pub trait KeepFrom<Other>: Sized {
+pub trait KeepFrom<Other = Self>: Sized {
     fn keep_from(self, other: Other) -> Self;
+}
+
+impl<T: KeepFrom> KeepFrom<Option<T>> for T {
+    fn keep_from(self, other: Option<T>) -> Self {
+        match other {
+            Some(value) => self.keep_from(value),
+            None => self,
+        }
+    }
+}
+
+impl<T: KeepFrom> KeepFrom<T> for Option<T> {
+    fn keep_from(self, other: T) -> Self {
+        match self {
+            Some(value) => Some(value.keep_from(other)),
+            None => Some(other),
+        }
+    }
+}
+
+impl<T: KeepFrom> KeepFrom<Option<T>> for Option<T> {
+    fn keep_from(self, other: Option<T>) -> Self {
+        match (self, other) {
+            (Some(value), Some(other)) => Some(value.keep_from(other)),
+            (Some(value), None) => Some(value),
+            (None, Some(other)) => Some(other),
+            (None, None) => None,
+        }
+    }
 }
 
 impl<T, U: Into<T>> KeepFrom<Overwrite<U>> for Overwrite<T> {
@@ -81,12 +110,12 @@ impl<T, U: Into<T>> KeepFrom<Overwrite<U>> for Overwrite<T> {
 #[derive(Debug, Clone, serde::Deserialize)]
 #[non_exhaustive]
 pub struct SelectChange {
-    pub language: Overwrite<Language>,
-    pub texture: Overwrite<Texture>,
-    pub json_file: Overwrite,
+    pub language: Option<Overwrite<Language>>,
+    pub texture: Option<Overwrite<Texture>>,
+    pub json_file: Option<Overwrite>,
 }
 
-impl KeepFrom<SelectChange> for SelectChange {
+impl KeepFrom for SelectChange {
     fn keep_from(self, other: SelectChange) -> Self {
         Self {
             language: self.language.keep_from(other.language),
