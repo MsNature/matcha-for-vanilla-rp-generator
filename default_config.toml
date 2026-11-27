@@ -1,6 +1,7 @@
 
 # Simple Changes
 [changes]
+kleispack.language = "remove"
 
 # Spawn Eggs
 ".*spawn_egg" = "remove"
@@ -26,7 +27,11 @@ resin_brick = "remove"
 
 # Complex Changes
 [changes.beetroot_soup]
-language.en_gb = "Tomatoe Soup"
-language.en_us = "Tomatoe Soup"
+language."en_??" = "Tomatoe Soup"
+texture = "remove"
+json_file = "remove"
+
+[changes.blaze_rod]
+language."en_??" = "Estus Rod"
 texture = "remove"
 json_file = "remove"
