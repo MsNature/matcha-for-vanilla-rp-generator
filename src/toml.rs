@@ -17,7 +17,7 @@ impl Default for Toml {
     }
 }
 
-#[derive(Default, Debug, serde::Deserialize)]
+#[derive(Debug, serde::Deserialize)]
 pub struct Metadata {
     pub name: Option<String>,
     pub version: Option<String>,
