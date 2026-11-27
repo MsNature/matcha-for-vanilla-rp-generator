@@ -1,4 +1,31 @@
+
+# Simple Changes
 [changes]
+
+# Spawn Eggs
 ".*spawn_egg" = "remove"
-"frog_spawn_egg" = "keep"
-"tadpole_spawn_egg" = "keep"
+frog_spawn_egg = "keep"
+tadpole_spawn_egg = "keep"
+cow_spawn_egg = "keep"
+sheep_spawn_egg = "keep"
+
+# Food
+"food_.*" = "remove"
+"expirience_bar_.*" = "remove"
+
+# Ores
+
+# Target Block
+target = "remove"
+
+# Miscelanious Items
+cookie = "remove"
+fermented_spider_eye = "remove"
+resin_brick = "remove"
+
+# Complex Changes
+[changes.beetroot_soup]
+language.en_gb = "Tomatoe Soup"
+language.en_us = "Tomatoe Soup"
+texture = "remove"
+json_file = "remove"
