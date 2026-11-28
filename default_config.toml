@@ -1,7 +1,8 @@
 
 # Simple Changes
 [changes]
-kleispack.language.".*" = "remove"
+kleispack.language.en_us = "remove"
+kleispack.language.en_gb = "remove"
 
 # Spawn Eggs
 ".*spawn_egg" = "remove"
@@ -16,22 +17,26 @@ sheep_spawn_egg = "keep"
 
 # Ores
 
-# Target Block
-target = "remove"
-
 # Miscelanious Items
 cookie = "remove"
 fermented_spider_eye = "remove"
 glistering_melon_slice = "remove"
 resin_brick = "remove"
 
+# Miscelanious Blocks
+target = "remove"
+end_rod.language.en_us = "End Estus Rod"
+end_rod.language.en_gb = "End Estus Rod"
+
 # Complex Changes
 [changes.beetroot_soup]
-language."en_??" = "Tomatoe Soup"
+language.en_us = "Tomatoe Soup"
+language.en_gb = "Tomatoe Soup"
 texture = "remove"
 json_file = "remove"
 
 [changes.blaze_rod]
-language."en_??" = "Estus Rod"
+language.en_us = "Estus Rod"
+language.en_gb = "Estus Rod"
 texture = "remove"
 json_file = "remove"
