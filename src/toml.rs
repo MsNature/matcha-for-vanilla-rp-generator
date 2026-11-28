@@ -126,7 +126,7 @@ impl KeepFrom for SelectChange {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
-pub struct Language(pub HashMap<String, Overwrite<String>>);
+pub struct Language(pub HashMap<String, Overwrite<std::sync::Arc<str>>>);
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct Texture(String);

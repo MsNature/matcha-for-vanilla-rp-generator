@@ -16,6 +16,10 @@ pub enum TransferError {
 
     UnableToZipNewFile { source: std::io::Error },
 
+    UnableToDeserializeLangFile { source: serde_json::Error },
+
+    UnableToSerializeLangFile { source: serde_json::Error },
+
     MalformedRegex { source: regex::Error },
 }
 
@@ -26,48 +30,81 @@ pub fn main(
 ) -> Result<(), TransferError> {
     let changes = AllChanges::new(raw_changes).context(MalformedRegexSnafu)?;
 
+    let lang_regex = regex::Regex::new(".+/lang(?:uage)?s?/.+").expect("It should always be valid");
+
     for file_path in matcha.clone().file_names().filter_map(Result::ok) {
         let file_path = &*file_path;
 
-        let write_file = |new_file_path| match new_file_path {
-            None => {
-                let mut file = matcha
-                    .by_name(file_path)
-                    .context(UnableToFindZipMatchaFileSnafu)?;
+        if lang_regex.is_match(file_path) {
+            std::hint::cold_path();
 
-                let mut data = Vec::with_capacity(file.size() as usize);
-                file.read_to_end(&mut data)
-                    .context(UnableToReadZipMatchaFileSnafu)?;
+            let file = matcha
+                .by_name(file_path)
+                .context(UnableToFindZipMatchaFileSnafu)?;
+            let options = file.options();
 
-                let prep_file = zip::PreparedZipFile::from_data(file_path, file.options(), &data)
-                    .context(UnableToWritePrezippedFileSnafu)?;
+            let language_id = file_path
+                .split('/')
+                .last()
+                .expect("There should always be a language id")
+                .trim_suffix(".json");
 
-                vanilla
-                    .add_prepared_file(prep_file)
-                    .context(UnableToWritePrezippedFileSnafu)
-            }
-            Some(new_file_path) => {
-                std::hint::cold_path();
-
+            let write_file = |lang_data| {
                 use std::io::Write;
 
-                let options = matcha
-                    .by_name(file_path)
-                    .context(UnableToFindZipMatchaFileSnafu)?
-                    .options();
-
-                let data = std::fs::read(new_file_path).context(UnableToReadNewFileSnafu)?;
-
                 vanilla
-                    .start_file_from_path(new_file_path, options)
+                    .start_file_from_path(file_path, options)
                     .context(UnableToCreateZippedFileSnafu)?;
 
-                vanilla.write_all(&data).context(UnableToZipNewFileSnafu)?;
-                vanilla.flush().context(UnableToZipNewFileSnafu)
-            }
-        };
+                serde_json::to_writer(&mut vanilla, &lang_data)
+                    .context(UnableToSerializeLangFileSnafu)?;
 
-        handle_normal_file(file_path, &changes, write_file)?
+                vanilla.flush().context(UnableToZipNewFileSnafu)
+            };
+
+            handle_language_file(language_id, &changes, file, write_file)?;
+        } else {
+            let write_file = |new_file_path| match new_file_path {
+                None => {
+                    let mut file = matcha
+                        .by_name(file_path)
+                        .context(UnableToFindZipMatchaFileSnafu)?;
+
+                    let mut data = Vec::with_capacity(file.size() as usize);
+                    file.read_to_end(&mut data)
+                        .context(UnableToReadZipMatchaFileSnafu)?;
+
+                    let prep_file =
+                        zip::PreparedZipFile::from_data(file_path, file.options(), &data)
+                            .context(UnableToWritePrezippedFileSnafu)?;
+
+                    vanilla
+                        .add_prepared_file(prep_file)
+                        .context(UnableToWritePrezippedFileSnafu)
+                }
+                Some(new_file_path) => {
+                    std::hint::cold_path();
+
+                    use std::io::Write;
+
+                    let options = matcha
+                        .by_name(file_path)
+                        .context(UnableToFindZipMatchaFileSnafu)?
+                        .options();
+
+                    let data = std::fs::read(new_file_path).context(UnableToReadNewFileSnafu)?;
+
+                    vanilla
+                        .start_file_from_path(new_file_path, options)
+                        .context(UnableToCreateZippedFileSnafu)?;
+
+                    vanilla.write_all(&data).context(UnableToZipNewFileSnafu)?;
+                    vanilla.flush().context(UnableToZipNewFileSnafu)
+                }
+            };
+
+            handle_normal_file(file_path, &changes, write_file)?;
+        }
     }
 
     Ok(())
@@ -107,6 +144,55 @@ fn handle_normal_file<'a>(
             Ok(())
         }
     }
+}
+
+fn handle_language_file<'a>(
+    language_id: &str,
+    changes: &'a AllChanges,
+    file_data: impl Read,
+    write_file: impl FnOnce(
+        std::collections::HashMap<std::sync::Arc<str>, std::sync::Arc<str>>,
+    ) -> Result<(), TransferError>
+    + 'a,
+) -> Result<(), TransferError> {
+    let mut lang_data: std::collections::HashMap<std::sync::Arc<str>, std::sync::Arc<str>> =
+        serde_json::from_reader(file_data).context(UnableToDeserializeLangFileSnafu)?;
+
+    let mut marked_for_removal = Vec::new();
+
+    for (id, name) in &mut lang_data {
+        let Some(checked_id) = id.rsplit('.').find(|id| changes.any_matches(id)) else {
+            continue;
+        };
+
+        match changes.does_overwrite(checked_id) {
+            Overwrite::Keep => (),
+            Overwrite::Remove => marked_for_removal.push(id.clone()),
+            Overwrite::Other(SelectChange { language, .. }) => {
+                match language.unwrap_or(Overwrite::Keep) {
+                    Overwrite::Keep => (),
+                    Overwrite::Remove => marked_for_removal.push(id.clone()),
+                    Overwrite::Other(language) => {
+                        if let Some(new_name) = language.0.get(language_id) {
+                            match new_name {
+                                Overwrite::Keep => (),
+                                Overwrite::Remove => marked_for_removal.push(id.clone()),
+                                Overwrite::Other(new_name_fr_fr_this_time) => {
+                                    *name = new_name_fr_fr_this_time.clone()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    for id in marked_for_removal {
+        let _ = lang_data.remove(&id);
+    }
+
+    write_file(lang_data)
 }
 
 struct AllChanges {
@@ -157,6 +243,12 @@ impl AllChanges {
         }
 
         Overwrite::Keep
+    }
+
+    fn any_matches(&self, file_name: &str) -> bool {
+        self.keep.is_match(file_name)
+            || self.remove.is_match(file_name)
+            || self.select.regex.is_match(file_name)
     }
 }
 
