@@ -30,7 +30,7 @@ pub fn main(
 ) -> Result<(), TransferError> {
     let changes = AllChanges::new(raw_changes).context(MalformedRegexSnafu)?;
 
-    let lang_regex = regex::Regex::new(".+/lang(?:uage)?s?/.+").expect("It should always be valid");
+    let lang_regex = regex::regex!(".+/lang(?:uage)?s?/.+");
 
     for file_path in matcha.clone().file_names().filter_map(Result::ok) {
         let file_path = &*file_path;
@@ -173,7 +173,7 @@ fn handle_language_file<'a>(
                     Overwrite::Keep => (),
                     Overwrite::Remove => marked_for_removal.push(id.clone()),
                     Overwrite::Other(language) => {
-                        if let Some(new_name) = language.0.get(language_id) {
+                        if let Some(new_name) = language.get(language_id) {
                             match new_name {
                                 Overwrite::Keep => (),
                                 Overwrite::Remove => marked_for_removal.push(id.clone()),

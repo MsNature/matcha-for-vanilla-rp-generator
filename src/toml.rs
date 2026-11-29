@@ -125,8 +125,45 @@ impl KeepFrom for SelectChange {
     }
 }
 
-#[derive(Debug, Clone, serde::Deserialize)]
-pub struct Language(pub HashMap<String, Overwrite<std::sync::Arc<str>>>);
+#[derive(Debug, Clone)]
+pub struct Language {
+    regex: regex::RegexSet,
+    values: Vec<Overwrite<std::sync::Arc<str>>>,
+}
+
+impl Language {
+    pub fn get(&self, language_id: &str) -> Option<Overwrite<std::sync::Arc<str>>> {
+        self.regex
+            .matches(language_id)
+            .into_iter()
+            .map(|idx| self.values[idx].clone())
+            .take(1)
+            .next()
+    }
+}
+
+impl<'a> serde::Deserialize<'a> for Language {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'a>,
+    {
+        let data: HashMap<String, Overwrite<std::sync::Arc<str>>> =
+            serde::Deserialize::deserialize(deserializer)?;
+
+        let mut regex = Vec::with_capacity(data.len());
+        let mut values = Vec::with_capacity(data.len());
+
+        for (pattern, value) in data {
+            regex.push(pattern);
+            values.push(value);
+        }
+
+        Ok(Language {
+            regex: regex::RegexSet::new(regex).map_err(serde::de::Error::custom)?,
+            values,
+        })
+    }
+}
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct Texture(String);

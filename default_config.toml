@@ -1,8 +1,7 @@
 
 # Simple Changes
 [changes]
-kleispack.language.en_us = "remove"
-kleispack.language.en_gb = "remove"
+kleispack.language.".*" = "remove"
 
 # Spawn Eggs
 ".*spawn_egg" = "remove"
@@ -16,16 +15,16 @@ sheep_spawn_egg = "keep"
 "experience_bar_.*".texture = "remove"
 
 # Ores
-emerald_ore.language.en_us = "Burried Obol"
+emerald_ore.language."en_??" = "Burried Obol"
 emerald_ore.texture = "remove"
 
-deepslate_emerald_ore.language.en_us = "Deepslate Burried Obol"
+deepslate_emerald_ore.language."en_??" = "Deepslate Burried Obol"
 deepslate_emerald_ore.texture = "remove"
 
-redstone_ore.language.en_us = "Burried Scrap"
+redstone_ore.language."en_??" = "Burried Scrap"
 redstone_ore.texture = "remove"
 
-deepslate_redstone_ore.language.en_us = "Deepslate Burried Scrap"
+deepslate_redstone_ore.language."en_??" = "Deepslate Burried Scrap"
 deepslate_redstone_ore.texture = "remove"
 
 # Miscelanious Items
@@ -33,22 +32,26 @@ breeze_rod = "remove"
 cookie = "remove"
 fermented_spider_eye = "remove"
 glistering_melon_slice = "remove"
+turtle_scute = "remove"
 resin_brick = "remove"
 
 # Miscelanious Blocks
 "target.*" = "remove"
-end_rod.language.en_us = "End Estus Rod"
-end_rod.language.en_gb = "End Estus Rod"
+end_rod.language."en_??" = "End Estus Rod"
+
+# Miscalenious
+repair.language.".*" = "remove"
+trim_material.language.".*" = "remove"
+toolsmith.language.".*" = "remove"
+experience.language.".*" = "remove"
 
 # Complex Changes
 [changes.beetroot_soup]
-language.en_us = "Tomatoe Soup"
-language.en_gb = "Tomatoe Soup"
+language."en_??" = "Tomatoe Soup"
 texture = "remove"
 json_file = "remove"
 
 [changes.blaze_rod]
-language.en_us = "Estus Rod"
-language.en_gb = "Estus Rod"
+language."en_??" = "Estus Rod"
 texture = "remove"
 json_file = "remove"
