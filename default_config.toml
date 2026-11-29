@@ -36,7 +36,7 @@ glistering_melon_slice = "remove"
 resin_brick = "remove"
 
 # Miscelanious Blocks
-target = "remove"
+"target.*" = "remove"
 end_rod.language.en_us = "End Estus Rod"
 end_rod.language.en_gb = "End Estus Rod"
 
