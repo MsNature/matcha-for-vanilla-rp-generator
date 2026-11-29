@@ -9,6 +9,7 @@ frog_spawn_egg = "keep"
 tadpole_spawn_egg = "keep"
 cow_spawn_egg = "keep"
 sheep_spawn_egg = "keep"
+armadilo_spawn_egg = "keep"
 
 # Food
 "food_.*".texture = "remove"
@@ -26,6 +27,10 @@ redstone_ore.texture = "remove"
 
 deepslate_redstone_ore.language."en_??" = "Deepslate Burried Scrap"
 deepslate_redstone_ore.texture = "remove"
+
+deepslate_lapis_ore.language."en_??" = "Deepslate Native Lapis Lazuli"
+lapis_ore.language."en_??" = "Native Lapis Lazuli"
+lapis_ore.texture = "remove"
 
 # Miscelanious Items
 breeze_rod = "remove"
