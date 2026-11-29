@@ -16,8 +16,20 @@ sheep_spawn_egg = "keep"
 "experience_bar_.*".texture = "remove"
 
 # Ores
+emerald_ore.language.en_us = "Burried Obol"
+emerald_ore.texture = "remove"
+
+deepslate_emerald_ore.language.en_us = "Deepslate Burried Obol"
+deepslate_emerald_ore.texture = "remove"
+
+redstone_ore.language.en_us = "Burried Scrap"
+redstone_ore.texture = "remove"
+
+deepslate_redstone_ore.language.en_us = "Deepslate Burried Scrap"
+deepslate_redstone_ore.texture = "remove"
 
 # Miscelanious Items
+breeze_rod = "remove"
 cookie = "remove"
 fermented_spider_eye = "remove"
 glistering_melon_slice = "remove"
