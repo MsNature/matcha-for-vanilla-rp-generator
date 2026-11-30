@@ -40,13 +40,13 @@ language.ro_ro = "Bară de Estus"
 
 [changes.beetroot_soup]
 language."en_??" = "Tomatoe Soup"
-language.ro_ro = "Supă de Roșii"
+language.ro_ro = "Supă de roșii"
 texture = "remove"
 json_file = "remove"
 
 [changes.blaze_rod]
 language."en_??" = "Estus Rod"
-language.ro_ro = "Băț de Estus"
+language.ro_ro = "Băț de estus"
 texture = "remove"
 json_file = "remove"
 
