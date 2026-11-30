@@ -73,15 +73,15 @@ language."en_??" = "Deepslate Burried Obol"
 language.ro_ro = "Obol îngropat de ardezie adâncă"
 texture = "remove"
 
-[changes.redstone_ore]
-language."en_??" = "Burried Scrap"
-language.ro_ro = "Fire de cupru îngropate"
-texture = "remove"
-json_file = "remove"
-
 [changes.deepslate_redstone_ore]
 language."en_??" = "Deepslate Burried Scrap"
 language.ro_ro = "Fire de cupru de ardezie îngropate adânci"
+texture = "remove"
+json_file = "remove"
+
+[changes.redstone_ore]
+language."en_??" = "Burried Scrap"
+language.ro_ro = "Fire de cupru îngropate"
 texture = "remove"
 json_file = "remove"
 
