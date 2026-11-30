@@ -81,7 +81,7 @@ fn main() -> Result<(), TopError> {
         })
         .unwrap_or_else(|| Ok(toml::Toml::default()))?;
 
-    let matcha = matcha_path
+    let mut matcha = matcha_path
         .map(std::fs::File::open)
         .map(|file| file.context(UnableToOpenMatchaSnafu))
         .unwrap_or_else(|| {
@@ -96,22 +96,58 @@ fn main() -> Result<(), TopError> {
         .pipe(zip::ZipArchive::new)
         .context(UnableToUnzipMatchaSnafu)?;
 
-    let vanilla =
-        std::env::current_dir()
-            .context(UnableToOpenCurrentDirSnafu)?
-            .tap_mut(|current_dir| {
-                current_dir.push(toml.metadata.name.unwrap_or_else(
-                    || match toml.metadata.version {
-                        Some(version) => format!("{NAME} {version}.zip"),
-                        None => format!("{NAME}.zip"),
-                    },
-                ))
-            })
-            .tap_mut(|current_file| _ = current_file.set_extension("zip"))
-            .tap(|file| println!("{file:?}"))
-            .pipe(std::fs::File::create)
-            .context(UnableToCreateFileSnafu)?
-            .pipe(zip::ZipWriter::new_stream);
+    let vanilla = std::env::current_dir()
+        .context(UnableToOpenCurrentDirSnafu)?
+        .tap_mut(|current_dir| {
+            current_dir.push(toml.metadata.name.unwrap_or_else(|| {
+                match get_version(toml.metadata.version.clone(), &mut matcha) {
+                    Some(version) => format!("{NAME} {version}.zip"),
+                    None => format!("{NAME}.zip"),
+                }
+            }))
+        })
+        .tap_mut(|current_file| _ = current_file.set_extension("zip"))
+        .tap(|file| println!("{file:?}"))
+        .pipe(std::fs::File::create)
+        .context(UnableToCreateFileSnafu)?
+        .pipe(zip::ZipWriter::new_stream);
 
     transfer::main(toml.changes, matcha, vanilla).context(TransferSnafu)
+}
+
+fn get_version<'a>(
+    toml_version: Option<std::sync::Arc<str>>,
+    matcha: &'a mut zip::ZipArchive<impl std::io::Read + std::io::Seek>,
+) -> Option<std::sync::Arc<str>> {
+    if toml_version.is_some() {
+        return toml_version;
+    }
+
+    let file = matcha
+        .by_path("/pack.mcmeta")
+        .expect("The pack.mcmeta file should always be avalible");
+
+    #[derive(serde::Deserialize)]
+    struct PackMcmeta {
+        pack: Pack,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Pack {
+        description: [Line; 3],
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Line {
+        text: std::sync::Arc<str>,
+    }
+
+    let pack_mcmeta: PackMcmeta = serde_json::from_reader(file)
+        .expect("The pack.mcmeta file should always respect a certain format");
+
+    pack_mcmeta
+        .pack
+        .description
+        .last()
+        .map(|line| line.text.clone())
 }

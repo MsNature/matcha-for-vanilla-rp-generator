@@ -20,7 +20,7 @@ impl Default for Toml {
 #[derive(Debug, serde::Deserialize)]
 pub struct Metadata {
     pub name: Option<String>,
-    pub version: Option<String>,
+    pub version: Option<std::sync::Arc<str>>,
     pub game_version: Option<String>,
     pub version_type: Option<internet::VersionType>,
 }
