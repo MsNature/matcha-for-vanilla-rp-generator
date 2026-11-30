@@ -32,6 +32,8 @@ deepslate_lapis_ore.language."en_??" = "Deepslate Native Lapis Lazuli"
 lapis_ore.language."en_??" = "Native Lapis Lazuli"
 lapis_ore.texture = "remove"
 
+nether_quartz_ore = "remove"
+
 # Miscelanious Items
 breeze_rod = "remove"
 cookie = "remove"
