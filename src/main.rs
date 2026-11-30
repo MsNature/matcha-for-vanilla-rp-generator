@@ -102,8 +102,8 @@ fn main() -> Result<(), TopError> {
             .tap_mut(|current_dir| {
                 current_dir.push(toml.metadata.name.unwrap_or_else(
                     || match toml.metadata.version {
-                        Some(version) => format!("{NAME} {version}"),
-                        None => format!("{NAME}"),
+                        Some(version) => format!("{NAME} {version}.zip"),
+                        None => format!("{NAME}.zip"),
                     },
                 ))
             })
