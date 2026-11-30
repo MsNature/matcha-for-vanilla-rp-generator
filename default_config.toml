@@ -15,25 +15,6 @@ armadilo_spawn_egg = "keep"
 "food_.*".texture = "remove"
 "experience_bar_.*".texture = "remove"
 
-# Ores
-emerald_ore.language."en_??" = "Burried Obol"
-emerald_ore.texture = "remove"
-
-deepslate_emerald_ore.language."en_??" = "Deepslate Burried Obol"
-deepslate_emerald_ore.texture = "remove"
-
-redstone_ore.language."en_??" = "Burried Scrap"
-redstone_ore.texture = "remove"
-
-deepslate_redstone_ore.language."en_??" = "Deepslate Burried Scrap"
-deepslate_redstone_ore.texture = "remove"
-
-deepslate_lapis_ore.language."en_??" = "Deepslate Native Lapis Lazuli"
-lapis_ore.language."en_??" = "Native Lapis Lazuli"
-lapis_ore.texture = "remove"
-
-nether_quartz_ore = "remove"
-
 # Miscelanious Items
 breeze_rod = "remove"
 cookie = "remove"
@@ -44,7 +25,7 @@ resin_brick = "remove"
 
 # Miscelanious Blocks
 "target.*" = "remove"
-end_rod.language."en_??" = "End Estus Rod"
+nether_quartz_ore = "remove"
 
 # Miscalenious
 repair.language.".*" = "remove"
@@ -53,12 +34,48 @@ toolsmith.language.".*" = "remove"
 experience.language.".*" = "remove"
 
 # Complex Changes
+[changes.end_rod]
+language."en_??" = "End Estus Rod"
+language.ro_ro = "Bară de Estus"
+
 [changes.beetroot_soup]
 language."en_??" = "Tomatoe Soup"
+language.ro_ro = "Supă de Roșii"
 texture = "remove"
 json_file = "remove"
 
 [changes.blaze_rod]
 language."en_??" = "Estus Rod"
+language.ro_ro = "Băț de Estus"
 texture = "remove"
 json_file = "remove"
+
+# Ores
+[changes.emerald_ore]
+language."en_??" = "Burried Obol"
+language.ro_ro = "Obol îngropat"
+texture = "remove"
+
+[changes.deepslate_emerald_ore]
+language."en_??" = "Deepslate Burried Obol"
+language.ro_ro = "Obol îngropat de ardezie adâncă"
+texture = "remove"
+
+[changes.redstone_ore]
+language."en_??" = "Burried Scrap"
+language.ro_ro = "Fire de cupru îngropate"
+texture = "remove"
+
+[changes.deepslate_redstone_ore]
+language."en_??" = "Deepslate Burried Scrap"
+language.ro_ro = "Fire de cupru de ardezie îngropate adânci"
+texture = "remove"
+
+[changes.deepslate_lapis_ore]
+language."en_??" = "Deepslate Native Lapis Lazuli"
+language.ro_ro = "Lapis lazuli nativ de ardezie adâncă"
+
+[changes.lapis_ore]
+language."en_??" = "Native Lapis Lazuli"
+language.ro_ro = "Lapis lazuli nativ"
+texture = "remove"
