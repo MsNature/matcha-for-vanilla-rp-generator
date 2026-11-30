@@ -4,23 +4,31 @@ kleispack.language.".*" = "remove"
 
 # Spawn Eggs
 ".*spawn_egg" = "remove"
-frog_spawn_egg = "keep"
-tadpole_spawn_egg = "keep"
+armadillo_spawn_egg = "keep"
 cow_spawn_egg = "keep"
+frog_spawn_egg = "keep"
+pig_spawn_egg = "keep"
 sheep_spawn_egg = "keep"
-armadilo_spawn_egg = "keep"
+tadpole_spawn_egg = "keep"
 
-# Food
+# GUI
 "food_.*".texture = "remove"
 "experience_bar_.*".texture = "remove"
 
+# Food
+cookie = "remove"
+glistering_melon_slice = "remove"
+mushroom_stew = "remove"
+rotten_flesh = "remove"
+
 # Miscelanious Items
 breeze_rod = "remove"
-cookie = "remove"
 fermented_spider_eye = "remove"
-glistering_melon_slice = "remove"
-turtle_scute = "remove"
+heart_of_the_sea = "remove"
+phantom_membrane = "remove"
+"prismarine_(shard|crystals)" = "remove"
 resin_brick = "remove"
+turtle_scute = "remove"
 
 # Miscelanious Blocks
 "target.*" = "remove"
@@ -49,6 +57,11 @@ language.ro_ro = "Băț de estus"
 texture = "remove"
 json_file = "remove"
 
+[changes.shulker_shell]
+language."en_??" = "Sack Cover"
+language.ro_ro = "Covertură de sac"
+texture = "remove"
+
 # Ores
 [changes.emerald_ore]
 language."en_??" = "Burried Obol"
@@ -64,15 +77,18 @@ texture = "remove"
 language."en_??" = "Burried Scrap"
 language.ro_ro = "Fire de cupru îngropate"
 texture = "remove"
+json_file = "remove"
 
 [changes.deepslate_redstone_ore]
 language."en_??" = "Deepslate Burried Scrap"
 language.ro_ro = "Fire de cupru de ardezie îngropate adânci"
 texture = "remove"
+json_file = "remove"
 
 [changes.deepslate_lapis_ore]
 language."en_??" = "Deepslate Native Lapis Lazuli"
 language.ro_ro = "Lapis lazuli nativ de ardezie adâncă"
+texture = "keep"
 
 [changes.lapis_ore]
 language."en_??" = "Native Lapis Lazuli"
