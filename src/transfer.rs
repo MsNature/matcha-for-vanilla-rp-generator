@@ -92,6 +92,7 @@ pub fn main(
                         .context(UnableToFindZipMatchaFileSnafu)?
                         .options();
 
+                    todo!("add special `builtin:` prefix");
                     let data = std::fs::read(new_file_path).context(UnableToReadNewFileSnafu)?;
 
                     vanilla

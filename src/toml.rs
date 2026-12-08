@@ -1,6 +1,14 @@
 use crate::internet;
 use std::collections::HashMap;
 
+mod default {
+    pub static CONFIG: &'static str = include_str!("default/config.toml");
+
+    pub static FOOD_FULL: &[u8; 625] = include_bytes!("default/food_full.png");
+    pub static FOOD_HALF: &[u8; 640] = include_bytes!("default/food_half.png");
+    pub static FOOD_EMPTY: &[u8; 626] = include_bytes!("default/food_empty.png");
+}
+
 #[derive(Debug, serde::Deserialize)]
 pub struct Toml {
     #[serde(default)]
@@ -12,8 +20,7 @@ pub struct Toml {
 
 impl Default for Toml {
     fn default() -> Self {
-        toml::from_str(include_str!("../default_config.toml"))
-            .expect("The default config should always be valid!")
+        toml::from_str(default::CONFIG).expect("The default config should always be valid!")
     }
 }
 
