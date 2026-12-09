@@ -151,3 +151,33 @@ fn get_version<'a>(
         .last()
         .map(|line| line.text.clone())
 }
+
+pub mod builtin {
+    pub static CONFIG: &'static str = include_str!("default/config.toml");
+
+    macro_rules! insert_files {
+        ( $( $name:ident = $path:literal )+ ) => {
+            $(
+                pub static $name: &[u8] = include_bytes!(concat!("default/", $path));
+            )+
+
+            pub fn get_data(file_name: &str) -> Option<&'static [u8]> {
+                match file_name {
+                    $(
+                        $path => Some($name),
+                    )+
+                    _ => None,
+                }
+            }
+        };
+    }
+
+    insert_files! {
+        FOOD_FULL = "food_full.png"
+        FOOD_HALF = "food_half.png"
+        FOOD_EMPTY = "food_empty.png"
+        FOOD_FULL_HUNGER = "food_full_hunger.png"
+        FOOD_HALF_HUNGER = "food_half_hunger.png"
+        FOOD_EMPTY_HUNGER = "food_empty_hunger.png"
+    }
+}

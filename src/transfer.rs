@@ -1,3 +1,4 @@
+use crate::builtin;
 use crate::toml::{self, KeepFrom, Overwrite, SelectChange as RawSelectChange};
 use snafu::ResultExt;
 use std::io::Read;
@@ -19,6 +20,8 @@ pub enum TransferError {
     UnableToDeserializeLangFile { source: serde_json::Error },
 
     UnableToSerializeLangFile { source: serde_json::Error },
+
+    UnknownBuiltinFile { file_name: String },
 
     MalformedRegex { source: regex::Error },
 }
@@ -64,7 +67,7 @@ pub fn main(
 
             handle_language_file(language_id, &changes, file, write_file)?;
         } else {
-            let write_file = |new_file_path| match new_file_path {
+            let write_file = |new_file_path: Option<&str>| match new_file_path {
                 None => {
                     let mut file = matcha
                         .by_name(file_path)
@@ -92,14 +95,24 @@ pub fn main(
                         .context(UnableToFindZipMatchaFileSnafu)?
                         .options();
 
-                    todo!("add special `builtin:` prefix");
-                    let data = std::fs::read(new_file_path).context(UnableToReadNewFileSnafu)?;
+                    let data = match new_file_path.strip_prefix("builtin:") {
+                        Some(builtin_file_name) => match builtin::get_data(builtin_file_name) {
+                            None => {
+                                return Err(TransferError::UnknownBuiltinFile {
+                                    file_name: builtin_file_name.to_string(),
+                                });
+                            }
+                            Some(data) => data,
+                        },
+                        None => &std::fs::read(new_file_path).context(UnableToReadNewFileSnafu)?,
+                    };
 
                     vanilla
-                        .start_file_from_path(new_file_path, options)
+                        .start_file_from_path(file_path, options)
                         .context(UnableToCreateZippedFileSnafu)?;
 
-                    vanilla.write_all(&data).context(UnableToZipNewFileSnafu)?;
+                    vanilla.write_all(data).context(UnableToZipNewFileSnafu)?;
+
                     vanilla.flush().context(UnableToZipNewFileSnafu)
                 }
             };
@@ -134,7 +147,7 @@ fn handle_normal_file<'a>(
                 };
             }
 
-            if file_path.contains("/texture/") {
+            if file_path.contains("/textures/") || file_path.contains("/texture/") {
                 return match texture {
                     None | Some(Keep) => write_file(None),
                     Some(Other(texture)) => write_file(Some(texture.get_texture_file_path())),
@@ -196,6 +209,7 @@ fn handle_language_file<'a>(
     write_file(lang_data)
 }
 
+#[derive(Debug)]
 struct AllChanges {
     keep: regex::RegexSet,
     remove: regex::RegexSet,
@@ -253,6 +267,7 @@ impl AllChanges {
     }
 }
 
+#[derive(Debug)]
 struct SelectChanges {
     regex: regex::RegexSet,
     changes: Vec<RawSelectChange>,
@@ -274,6 +289,7 @@ impl SelectChanges {
     }
 }
 
+#[derive(Debug)]
 struct SelectChange<'a> {
     language: Option<Overwrite<&'a toml::Language>>,
     texture: Option<Overwrite<&'a toml::Texture>>,

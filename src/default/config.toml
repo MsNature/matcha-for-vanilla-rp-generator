@@ -12,8 +12,15 @@ sheep_spawn_egg = "keep"
 tadpole_spawn_egg = "keep"
 
 # GUI
-"food_.*".texture = "remove"
-"experience_bar_.*".texture = "remove"
+"food_full".texture = "builtin:food_full.png"
+"food_half".texture = "builtin:food_half.png"
+"food_empty".texture = "builtin:food_empty.png"
+"food_full_hunger".texture = "builtin:food_full_hunger.png"
+"food_half_hunger".texture = "builtin:food_half_hunger.png"
+"food_empty_hunger".texture = "builtin:food_empty_hunger.png"
+"experience_bar_background".texture = "remove"
+### FIXME
+"experience_bar_progress".texture = "remove"
 
 # Food
 cookie = "remove"
