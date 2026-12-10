@@ -22,6 +22,9 @@ tadpole_spawn_egg = "keep"
 ### FIXME
 "experience_bar_progress".texture = "remove"
 
+# Entities
+experience_orb = "remove"
+
 # Food
 cookie = "remove"
 glistering_melon_slice = "remove"
