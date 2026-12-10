@@ -179,5 +179,7 @@ pub mod builtin {
         FOOD_FULL_HUNGER = "food_full_hunger.png"
         FOOD_HALF_HUNGER = "food_half_hunger.png"
         FOOD_EMPTY_HUNGER = "food_empty_hunger.png"
+        XP_BAR_PROGRESS = "experience_bar_progress.png"
+        XP_BAR_BACKGROUND = "experience_bar_background.png"
     }
 }
